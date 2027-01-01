@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ian Hernández, CAD portfolio</title>
+<meta name="description" content="Seventeen mechanical designs by Ian Hernández, from a crank and slider to a four-wheel rover. Live 3D models you can turn and take apart, with the physics behind each one.">
+<link rel="canonical" href="https://ichr-bme.github.io/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ichr-bme.github.io/"><meta property="og:title" content="Ian Hernández, CAD portfolio"><meta property="og:description" content="Seventeen mechanical designs by Ian Hernández, from a crank and slider to a four-wheel rover. Live 3D models you can turn and take apart, with the physics behind each one."><meta property="og:image" content="https://ichr-bme.github.io/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A four-wheel rover modelled in CAD, with the name Ian Hernández">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1d20" media="(prefers-color-scheme:dark)"><meta name="theme-color" content="#eaebec" media="(prefers-color-scheme:light)">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="font/jost.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css?v=f6cf2989">
+</head>
+<body>
+<header>
+  <a class="name" href="#home">Ian Hernández</a>
+  <nav><a href="#work">Work</a><a href="#credits">Credits</a><a href="#contact">Contact</a></nav>
+  <button id="theme" type="button" aria-label="Switch between white and dark theme"><span></span></button>
+</header>
+
+<noscript><p style="padding:90px 16px 16px">This site needs JavaScript to show the designs. Turn it on in your browser settings and reload the page.</p></noscript>
+
+<main id="home-view">
+  <section class="hero" id="hero"><div class="pin">
+    <h1>Ian<br> Hernández</h1>
+    <div class="stage" id="hero-stage"></div>
+    <div class="cap" id="cap-a" aria-hidden="true"><b>Take it apart</b><p>Lid, chassis, wheels, hubs, brackets, motors and sensors, each where it really goes.</p></div>
+    <div class="cap" id="cap-b" aria-hidden="true"><b>Then test it</b><p>Each main design has sliders that show how it behaves and where it stops working.</p></div>
+    <div class="intro"><p>Mechanisms, robot tools and a four-wheel rover, modelled mostly in SolidWorks and Fusion 360. <a href="#vehicle">Open the rover</a></p><a class="jump" href="#work">Go to projects</a></div>
+  </div></section>
+
+  <section id="work"><h2>Work</h2>
+    <p class="lead"><span class="mouse">Point at a model to take it apart. Click it for the numbers behind it.</span><span class="tap">Tap a model to take it apart. Tap its name for the numbers behind it.</span></p>
+    <div class="two" id="reel"><p id="boot">Loading the designs. If nothing appears in a few seconds, reload the page.</p></div></section>
+
+  <section id="studies"><h2>Smaller studies</h2><div class="six" id="small"></div></section>
+
+  <section id="credits">
+    <h2>Credits</h2>
+    <dl class="roll" id="roll"></dl>
+    <dl class="roll long">
+      <dt>Shared work</dt><dd>The digital twin cell and the soldering tool belong to team projects, with the design work by Ian. The final soldering tool was generated from code, not modelled by hand.</dd>
+      <dt>Bought parts</dt><dd>Motors, bearings, sensors, circuit boards, robot arms and the UFACTORY gripper are supplier models, in lighter copies so the page loads quickly.</dd>
+      <dt>Numbers</dt><dd>Dimensions and volumes are measured from the CAD geometry. Loads, stiffness and speeds are calculated from them, with the assumptions written beside each result. They are estimates, not tests.</dd>
+      <dt>Models</dt><dd>Drawn live from the CAD geometry. Colours and surface finishes are staged, and the gaps between parts are widened to show them. Blue marks the key parts.</dd>
+      <dt>Dates</dt><dd>Taken from the creation stamp stored inside each CAD file.</dd>
+    </dl>
+  </section>
+
+  <section id="contact">
+    <h2>Ian Hernández</h2>
+    <p>Mechatronics engineering student<br>Tecnológico de Monterrey, Mexico</p>
+    <p class="reach"><a href="mailto:ianhernandez1379@gmail.com">ianhernandez1379@gmail.com</a><a href="https://www.linkedin.com/in/ian-carlos-hern%C3%A1ndez-robles/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/ICHR-BME" target="_blank" rel="noopener">GitHub</a></p>
+  </section>
+</main>
+
+<main id="project-view" hidden></main>
+
+<script src="projects.js?v=01d9098a"></script>
+<script src="plain.js?v=8662254f"></script>
+<script src="viewer.js?v=df2cfce0"></script>
+<script src="app.js?v=ca0be74c"></script>
+</body>
+</html>
