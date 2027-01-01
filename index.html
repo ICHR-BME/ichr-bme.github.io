@@ -11,12 +11,12 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preload" href="font/jost.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=f6cf2989">
+<link rel="stylesheet" href="style.css?v=45d0cdf8">
 </head>
 <body>
 <header>
   <a class="name" href="#home">Ian Hernández</a>
-  <nav><a href="#work">Work</a><a href="#credits">Credits</a><a href="#contact">Contact</a></nav>
+  <nav><a href="#index">Index</a><a href="#work">Work</a><a href="#credits">Credits</a><a href="#contact">Contact</a></nav>
   <button id="theme" type="button" aria-label="Switch between white and dark theme"><span></span></button>
 </header>
 
@@ -56,11 +56,16 @@
   </section>
 </main>
 
+<main id="index-view" hidden>
+  <h1 tabindex="-1">Index</h1>
+  <ul class="icons" id="icons"></ul>
+</main>
+
 <main id="project-view" hidden></main>
 
 <script src="projects.js?v=01d9098a"></script>
 <script src="plain.js?v=8662254f"></script>
 <script src="viewer.js?v=df2cfce0"></script>
-<script src="app.js?v=ca0be74c"></script>
+<script src="app.js?v=d55f6865"></script>
 </body>
 </html>
