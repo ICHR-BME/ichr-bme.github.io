@@ -1,7 +1,7 @@
 {
   const $ = (s, r = document) => r.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const pic = (id, alt) => `<img src="img/${id}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" width="960" height="720">`;
-  const root = document.documentElement, home = $('#home-view'), proj = $('#project-view');
+  const root = document.documentElement, home = $('#home-view'), proj = $('#project-view'), index = $('#index-view');
   // the model that stands for a design in the grid, where it is not its first one
   const COVER = { fingers: 2 }, face = p => p.models[COVER[p.models[0][0]] === 2 ? 1 : 0];
   // a picture of the same live view, shown until the model itself has been drawn and where 3D is not available
@@ -23,6 +23,8 @@
   const tile = p => { const [id, , cam] = face(p); tiles.push({ id, cam, p }); return `<article class="tile" data-tile="${tiles.length - 1}"><a class="pane" href="#${p.id}" aria-label="${esc(p.t)}">${poster(id, p.t)}<canvas aria-hidden="true"></canvas></a><div class="name2"><h3><a href="#${p.id}">${esc(p.t)}</a></h3><p>${esc(p.s || p.lead)}</p></div></article>`; };
   $('#reel').innerHTML = ORDER.map(m => tile(P.find(p => p.models[0][0] === m))).join('');
   $('#small').innerHTML = SMALLP.map(tile).join('');
+  // index: every design at once, as small still pictures
+  $('#icons').innerHTML = tiles.map(({ id, p }) => `<li><a href="#${p.id}"><span class="pane">${poster(id, '')}</span>${esc(p.t)}</a></li>`).join('');
   $('#roll').innerHTML = [...P].sort((a, b) => a.m[0] - b.m[0] || a.m[1] - b.m[1]).map(p => `<dt>${esc(p.d)}</dt><dd><a href="#${p.id}">${esc(p.t)}</a></dd>`).join('');
 
   const still = matchMedia('(prefers-reduced-motion:reduce)');
@@ -212,7 +214,7 @@
     const el = e.target.closest ? e.target : null; if (!el) return;
     const b = el.closest('button'), a = el.closest('a[href^="#"]');
     if (a) { // links to a part of the home page only scroll. They leave no mark in the address, so the site never reopens at the bottom
-      const to = a.getAttribute('href').slice(1); if (PLACES.includes(to)) { e.preventDefault(); if (cur) { place = to; location.hash = 'home'; } else go(to); return; }
+      const to = a.getAttribute('href').slice(1); if (PLACES.includes(to)) { e.preventDefault(); if (home.hidden) { place = to; location.hash = 'home'; } else go(to); return; }
       if (a.getAttribute('href') === location.hash) { e.preventDefault(); route(); } return; }
     if (!b) return;
     if (b.dataset.zoom && view) view.zoom(+b.dataset.zoom);
@@ -222,7 +224,7 @@
     else if (b.id === 'reset' && is3d()) { settle(); $('#explode').value = $('#cut').value = 0; view.explode(0); view.cut(0); view.reset(); }
   });
 
-  // address: #work, #vehicle and so on. Back returns to the same place in the list.
+  // address: #index, #work, #vehicle and so on. Back returns to the same place in the list.
   let first = true, homeY = 0, keep = null, place = ''; const PLACES = ['home', 'work', 'studies', 'credits', 'contact'];
   const go = id => { const el = id !== 'home' && document.getElementById(id); el ? el.scrollIntoView() : scrollTo(0, 0); };
   try { history.scrollRestoration = 'manual'; } catch (e) { }
@@ -236,14 +238,17 @@
   }
   function route() {
     let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { } h = h.toLowerCase().replace(/[^a-z0-9-]/g, '');
-    const p = ALL.find(q => q.id === h); root.classList.toggle('at-home', !p); const to = place; place = ''; play(false);
+    const p = ALL.find(q => q.id === h); const list = h === 'index', away = home.hidden; root.classList.toggle('at-home', !p && !list); index.hidden = !list; $('header a[href="#index"]').toggleAttribute('aria-current', list); const to = place; place = ''; play(false);
     if (p) {
       if (p === cur) return scrollTo(0, 0);
       if (!home.hidden && !first) homeY = scrollY; grid.stop();
       home.hidden = true; proj.hidden = false; open(p, keep && keep.id === p.id ? keep.val : null); keep = null; scrollTo(0, 0); document.title = p.t + ', Ian Hernández';
       if (!first) $('h1', proj).focus({ preventScroll: true });
+    } else if (list) {
+      if (!away && !first) homeY = scrollY; grid.stop(); job++; cur = null; plotSize.disconnect(); proj.innerHTML = '';
+      home.hidden = proj.hidden = true; scrollTo(0, 0); document.title = 'Index, Ian Hernández'; if (!first) $('h1', index).focus({ preventScroll: true });
     } else {
-      const was = cur || first; cur = null; plotSize.disconnect(); proj.innerHTML = ''; home.hidden = false; proj.hidden = true; document.title = 'Ian Hernández, CAD portfolio';
+      const was = away || first; cur = null; plotSize.disconnect(); proj.innerHTML = ''; home.hidden = false; proj.hidden = true; document.title = 'Ian Hernández, CAD portfolio';
       if (first) { if (h && h !== 'home') location.replace('#home'); fromTop(); } else if (to) go(to); else if (was) scrollTo(0, homeY);
       if (was) { hero(); if (!first) grid.start(); }
     } first = false;

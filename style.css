@@ -24,6 +24,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 header{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;padding:8px var(--gut)}
 header .name{margin-right:auto;text-decoration:none;font-weight:500;padding:10px 0;white-space:nowrap}
 header nav{display:flex}header nav a{text-decoration:none;padding:10px 13px}header a:hover,#theme:hover{text-decoration:underline;text-underline-offset:6px}
+header a[aria-current]{text-decoration:underline;text-underline-offset:6px}
 #theme{padding-right:0}
 /* a model stands on a lit floor, in both themes, so its shadow always shows */
 .pane{position:relative;display:block;overflow:hidden;aspect-ratio:4/3;background:var(--stage)}
@@ -44,6 +45,10 @@ section{padding-block:clamp(64px,8vw,130px)}.hero{padding:0}#work{padding-bottom
 .tile:hover h3 a,.tile h3 a:focus-visible{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}.wait .pane::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:30%;background:var(--hot);animation:go 1s ease-in-out infinite alternate}@keyframes go{to{left:70%}}
 #studies{padding-bottom:0}#studies h2{padding-inline:var(--gut)}.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:clamp(20px,2.4vw,36px)}
 .six .name2,.six .tile:nth-child(even) .name2{padding:12px 14px 0}.six .tile:first-child .name2{padding-left:var(--gut)}.six h3{font-size:18px}.six p{font-size:16px}#credits h2{text-align:center}
+/* index: every design at once. Eight columns keep all of them on one laptop screen */
+#index-view{padding:clamp(72px,10vh,104px) var(--gut) 48px}#index-view h1{font-size:clamp(28px,2.9vw,44px);letter-spacing:-.01em}
+.icons{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:16px 8px;margin:clamp(14px,2.4vh,26px) 0 0;padding:0;list-style:none}
+.icons a{display:block;text-decoration:none;font-size:15px;line-height:1.25}.icons .pane{margin-bottom:7px}.icons a:hover{text-decoration:underline;text-underline-offset:4px}
 /* credits */
 .roll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;margin:clamp(30px,3.4vw,54px) auto 0;padding-inline:var(--gut);max-width:1100px}
 .roll dt{text-align:right;color:var(--soft)}.roll dd{margin:0}.roll dt,.roll dd{padding:5px 0}.roll a{text-decoration:none}.roll a:hover{text-decoration:underline}
@@ -88,14 +93,16 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .next{display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px;margin-top:clamp(64px,8vw,130px);padding-bottom:50px}.next a{padding:12px 0}
 .next .big{flex:1 0 100%;padding:0;text-align:center;text-decoration:none}.next .big .pane{aspect-ratio:2.2}.next .big b{display:block;font-weight:500;font-size:clamp(24px,2.6vw,40px);line-height:1.15;padding:22px var(--gut) 16px}.next .big:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
 @supports not (inset:0){.stage canvas,.stage>img{top:0;left:0;right:0;bottom:0}}
-@media(max-width:1000px){.six{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}.six .tile{flex:0 0 34%;scroll-snap-align:start}.words{grid-template-columns:repeat(2,minmax(0,1fr))}.big.stage{height:66vh;height:66svh}}
+@media(max-width:1000px){.icons{grid-template-columns:repeat(5,minmax(0,1fr))}.six{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}.six .tile{flex:0 0 34%;scroll-snap-align:start}.words{grid-template-columns:repeat(2,minmax(0,1fr))}.big.stage{height:66vh;height:66svh}}
 @media(max-width:860px){.top,.lab,.body,.plain{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
-@media(max-width:700px){body{font-size:17px}
+@media(max-width:700px){body{font-size:17px}.icons{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px}.icons a{font-size:14px}
 .hero h1 br{display:inline}.hero h1{top:70px;font-size:min(20vw,110px)}.hero .stage{top:12%;bottom:21%}.cap{max-width:none;right:var(--gut)}#cap-a,#cap-b{left:var(--gut);top:78px;bottom:auto}.cap b{font-size:12vw}.cap p{margin-top:8px}.hero .intro{right:var(--gut);bottom:20px;max-width:none}
 .two{grid-template-columns:minmax(0,1fr)}.tile:nth-child(n) .name2{padding:14px var(--gut) 34px}.six .tile{flex-basis:62%}.six .tile:nth-child(n) .name2{padding:12px 14px 6px}.name2 h3 a{display:inline-block;padding-block:6px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .next .big .pane{aspect-ratio:4/3}header nav a{padding:10px 8px}.roll{column-gap:18px;padding-inline:14px}.long{grid-template-columns:minmax(0,1fr)}.long dt,.long dd{text-align:center;padding:0;margin-inline:auto}.long dd{padding-bottom:26px}
 .words{grid-template-columns:minmax(0,1fr)}.tools .reset{margin-left:0;padding-left:0}.plot svg{height:300px}.reach{flex-direction:column}}
-@media(max-width:360px){header{padding-inline:14px}header nav a{padding:10px 5px}header nav a:nth-child(2){display:none}}
+/* narrow phones: the name needs the room. Credits and work are still on the home page */
+@media(max-width:480px){header nav a[href="#credits"]{display:none}}
+@media(max-width:380px){header{padding-inline:14px}header nav a{padding:10px 5px}header nav a[href="#work"]{display:none}}
 @media(max-height:560px) and (min-width:701px){.pin{min-height:420px}}
 .at-home header .name{visibility:hidden}
 /* an odd number of designs: the last one fills its row */
