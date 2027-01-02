@@ -3,6 +3,15 @@ const rad = Math.PI / 180, G = 9.81;
 const f = (x, n = 1) => (+x).toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n });
 const range = (a, b, n, fn) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, fn(x)]; });
 
+// moist air at sea level: temperatures in °C, water in g per kg of dry air
+const satW = T => { const p = .61094 * Math.exp(17.625 * T / (T + 243.04)); return 622 * p / (101.325 - p); };
+const roomW = rh => { const p = rh / 100 * .61094 * Math.exp(17.625 * 25 / 268.04); return 622 * p / (101.325 - p); };
+function airTakes(T, w) { // water the air can still pick up, until it is saturated and cooled by its own drying
+  let a = -5, b = T; for (let i = 0; i < 40; i++) { const t = (a + b) / 2; satW(t) - w < (1.006 + .00186 * w) * (T - t) / (2501 - 2.36 * t) * 1000 ? a = t : b = t; } return Math.max(0, satW((a + b) / 2) - w);
+}
+// fan against an opening of A mm2: a typical 80 mm fan, 50 m3/h in free air and 25 Pa when blocked, straight line between
+const fanFlow = A => { const k = .5 * 1.18 / (.6 * A * 1e-6 * 3600) ** 2, b = 25 / 50; return (-b + Math.sqrt(b * b + 100 * k)) / (2 * k); };
+
 // ---- mechanisms -------------------------------------------------------
 // O shaft, q pin and x, y slider pin as saved in each model
 const CK = [{ r: 100.1, l: 400, e: -1.26, O: [-250.52, .46], q: [-151.04, 11.57], x: 248.77, y: -.8 }, { r: 50, l: 200, e: -2.85, O: [-125.04, 2.85], q: [-75.07, 4.55], x: 124.88, y: 0 }];
@@ -103,6 +112,27 @@ const P = [
     run(p) { const a = 165, b = 790, L = 955, F = p.m * G, I = t => 400 * t ** 3 / 12, d = (t, E) => F * a * a * b * b / (3 * E * I(t) * L), tip = (t, E) => F * a * b * (b - a) / (3 * E * I(t) * L) * 700, q = x => x > 50 ? 'over 50 mm' : f(x, 2) + ' mm';
       return { out: [['Sag under the arm, steel', q(d(p.t, 2e5))], ['Error at full reach, steel', q(tip(p.t, 2e5))], ['Sag under the arm, MDF', q(d(p.t, 3500))], ['Error at full reach, MDF', q(tip(p.t, 3500))]],
         plot: { x: [3, 25, 'Table thickness (mm)'], y: [0, 20, 'Error at full reach (mm)'], lines: [{ d: range(3, 25, 88, t => tip(t, 2e5)), n: 'Steel', c: 1 }, { d: range(3, 25, 176, t => tip(t, 3500)).filter(q => q[1] < 24), n: 'MDF' }], v: p.t } }; } } },
+
+{ id: 'dehydrator', t: 'Dehydrator', d: '', m: [99, 99], s: 'A drying box with a fan, two lift-out shelves and an air inlet that turns out to be the bottleneck.',
+  models: [['dehydrator', 'Full box', { az: 32, el: 24, cut: 'y' }]],
+  lead: 'A 180 mm square box that dries whatever lies on two slatted shelves by moving air across them. A fan fills one wall and a slotted inlet faces it from the other side.',
+  how: ['Drying needs air that keeps moving. Still air next to something wet fills up with water vapour and stops taking more. The fan replaces that air all the time.',
+    'The fan and the inlet sit on opposite walls, both level with the shelves. Air from the inlet has to cross the whole 130 mm chamber to reach the fan.',
+    'About 42% of each shelf is open slots, so air also reaches the underside of what is drying.',
+    'Both shelves lift out without tools. They rest on small ledges, and the lower shelf has notches in its edges that let it pass the upper ledges on its way down.',
+    'The lid has a 10 mm peg at each corner that drops into a hole in the case, so it cannot slide off.'],
+  gives: ['The inlet is too small. Its eight slots add up to 352 mm², only 7% of the 80 mm fan opening. Most of the fan\'s effort goes into pulling air through those slots.',
+    'Air can also skip the shelves. The cable slot (294 mm²) and the hole in the lid (about 200 mm² over the chamber) are together larger than the inlet, and both are closer to the fan. They should be sealed around the cable once it is in place.',
+    'The CAD shows no heater. At room temperature the air can carry away little water, as the calculation shows.',
+    'All four walls are 25 mm thick, but only the fan wall needs that depth. As drawn, the case is almost 2 litres of material around a 2.3 litre chamber.',
+    'The fan is 80.0 mm wide and so is its pocket. A printed pocket needs a few tenths of a millimetre of clearance or the fan will not go in.'],
+  facts: [['Overall size', '186 x 180 x 168 mm'], ['Chamber', '130 x 130 x 135 mm, 2.3 litres'], ['Shelves', '2, 129.5 mm square, 4 mm thick'], ['Shelf spacing', '45 mm'], ['Shelf open area', '41% and 43%'], ['Fan', '80 x 80 x 25 mm'], ['Inlet open area', '352 mm² in 8 slots'], ['Case volume', '1,974 cm³']],
+  calc: { h: 'Dry something', in: [['A', 'Inlet open area', 100, 4000, 10, 350, 'mm²'], ['T', 'Air temperature inside', 25, 70, 1, 25, '°C'], ['H', 'Room humidity', 20, 90, 5, 50, '%']],
+    note: 'The most this air could carry if it left completely saturated. Real drying is slower, because water first has to reach the surface. The room is at 25 °C. The fan is not specified in the CAD, so a typical 80 mm fan is assumed: 50 m³/h in free air, 25 Pa when blocked. Leaks through the cable slot and lid are left out.',
+    run(p) { const w = roomW(p.H), q = fanFlow(p.A), kg = A => fanFlow(A) * 1.18, g = (A, T) => kg(A) * airTakes(T, w);
+      const top = Math.max(20, Math.ceil(g(4000, p.T) / 50) * 50);
+      return { out: [['Airflow', f(q, 1) + ' m³/h'], ['Water carried away, at most', f(g(p.A, p.T), 0) + ' g/h'], ['Heater power needed', f(kg(p.A) / 3600 * 1006 * (p.T - 25), 0) + ' W'], ['Share of the fan\'s free flow', f(q / 50 * 100, 0) + '%']],
+        plot: { x: [0, 4000, 'Inlet open area (mm²)'], y: [0, top, 'Water, at most (g/h)'], lines: [{ d: range(100, 4000, 80, A => g(A, p.T)), n: p.T > 25 ? f(p.T, 0) + ' °C' : 'No heater', c: 1 }, ...(p.T > 35 ? [{ d: range(100, 4000, 80, A => g(A, 25)), n: 'No heater' }] : [])], at: [p.A, g(p.A, p.T)] } }; } } },
 
 { id: 'tips', t: 'Self-centring gripper tips', d: 'Jul 2026', m: [7, 7], s: 'A tapered nose that finds its own way into a pocket. Fifteen male versions in under a week.',
   models: [['tips', 'Version 14 with pocket 3', { az: -114, el: 30, cut: 'y' }], ['tips1', 'Version 1 pair', { az: -114, el: 30, cut: 'y' }]],

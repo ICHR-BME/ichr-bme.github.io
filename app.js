@@ -19,13 +19,13 @@
   const themeWatch = new MutationObserver(() => { label(); grid.theme(); }); themeWatch.observe(root, { attributes: true, attributeFilter: ['data-theme'] }); label();
 
   // home: two columns of live models, then the small studies in one row
-  const ORDER = ['fingers', 'reach', 'vehicle', 'cell', 'claro', 'ring', 'tips', 'camarm', 'armrest', 'crank', 'cam2', 'fourbar', 'quick', 'tower', 'door', 'cam', 'beam'], tiles = [];
+  const ORDER = ['fingers', 'reach', 'vehicle', 'cell', 'claro', 'dehydrator', 'ring', 'tips', 'camarm', 'armrest', 'crank', 'cam2', 'fourbar', 'quick', 'tower', 'door', 'cam', 'beam'], tiles = [];
   const tile = p => { const [id, , cam] = face(p); tiles.push({ id, cam, p }); return `<article class="tile" data-tile="${tiles.length - 1}"><a class="pane" href="#${p.id}" aria-label="${esc(p.t)}">${poster(id, p.t)}<canvas aria-hidden="true"></canvas></a><div class="name2"><h3><a href="#${p.id}">${esc(p.t)}</a></h3><p>${esc(p.s || p.lead)}</p></div></article>`; };
   $('#reel').innerHTML = ORDER.map(m => tile(P.find(p => p.models[0][0] === m))).join('');
   $('#small').innerHTML = SMALLP.map(tile).join('');
   // index: every design at once, as small still pictures
   $('#icons').innerHTML = tiles.map(({ id, p }) => `<li><a href="#${p.id}"><span class="pane">${poster(id, '')}</span>${esc(p.t)}</a></li>`).join('');
-  $('#roll').innerHTML = [...P].sort((a, b) => a.m[0] - b.m[0] || a.m[1] - b.m[1]).map(p => `<dt>${esc(p.d)}</dt><dd><a href="#${p.id}">${esc(p.t)}</a></dd>`).join('');
+  $('#roll').innerHTML = P.filter(p => p.d).sort((a, b) => a.m[0] - b.m[0] || a.m[1] - b.m[1]).map(p => `<dt>${esc(p.d)}</dt><dd><a href="#${p.id}">${esc(p.t)}</a></dd>`).join('');
 
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   // view: null = not tried yet, false = this device cannot show 3D
@@ -140,7 +140,7 @@
   function open(p, keep) {
     cur = p; tab = COVER[p.models[0][0]] === 2 ? 1 : 0; const start = tab; val = defaults(p); if (keep) for (const c of (p.calc || { in: [] }).in) { const x = keep[c[0]]; if (typeof x === 'number' && x >= c[2] && x <= c[3]) val[c[0]] = x; }
     const L = p.calc ? P : SMALLP, i = L.indexOf(p), a = L[(i + L.length - 1) % L.length], b = L[(i + 1) % L.length], e = PLAIN[p.id], c = p.calc;
-    proj.innerHTML = `<div class="top"><h1 tabindex="-1">${esc(p.t)}</h1><div><p>${esc(p.lead)}</p><p class="date">${esc(p.d)}</p></div></div>
+    proj.innerHTML = `<div class="top"><h1 tabindex="-1">${esc(p.t)}</h1><div><p>${esc(p.lead)}</p>${p.d ? `<p class="date">${esc(p.d)}</p>` : ''}</div></div>
       <div class="stage big" id="stage"></div>
       <div class="tools">${p.models.length > 1 ? `<div class="tabs" role="group" aria-label="Versions">${p.models.map((m, k) => `<button type="button" data-tab="${k}" aria-pressed="${k === start}">${esc(m[1])}</button>`).join('')}</div>` : ''}
         <button type="button" class="go2" id="play" hidden>Play</button>
